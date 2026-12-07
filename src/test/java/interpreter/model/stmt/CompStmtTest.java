@@ -1,0 +1,33 @@
+package interpreter.model.stmt;
+
+import interpreter.exceptions.MyException;
+import interpreter.model.PrgState;
+import interpreter.model.adt.MyDictionary;
+import interpreter.model.adt.MyList;
+import interpreter.model.adt.MyStack;
+import interpreter.model.exp.VarExp;
+import interpreter.model.type.IntType;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class CompStmtTest {
+    private PrgState state;
+
+    @BeforeEach
+    void setUp() throws MyException {
+        state = PrgState.of(new NopStmt());
+        state.getExeStack().pop();
+    }
+
+    @Test
+    void pushesFirstStatementOnTopOfSecond() throws MyException {
+        IStmt first = new VarDeclStmt("v", new IntType());
+        IStmt second = new PrintStmt(new VarExp("v"));
+        new CompStmt(first, second).execute(state);
+        assertEquals(first, state.getExeStack().pop());
+        assertEquals(second, state.getExeStack().pop());
+        assertTrue(state.getExeStack().isEmpty());
+    }
+}
